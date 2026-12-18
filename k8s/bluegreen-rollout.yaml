@@ -1,0 +1,49 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: demo-bg
+spec:
+  replicas: 3
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: demo-bg
+  template:
+    metadata:
+      labels:
+        app: demo-bg
+    spec:
+      containers:
+        - name: demo
+          image: argoproj/rollouts-demo:blue
+          ports:
+            - name: http
+              containerPort: 8080
+  strategy:
+    blueGreen:
+      activeService: demo-bg-active
+      previewService: demo-bg-preview
+      autoPromotionEnabled: false
+      scaleDownDelaySeconds: 60
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-bg-active
+spec:
+  selector:
+    app: demo-bg
+  ports:
+    - port: 80
+      targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-bg-preview
+spec:
+  selector:
+    app: demo-bg
+  ports:
+    - port: 80
+      targetPort: http
